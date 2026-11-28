@@ -2,6 +2,8 @@
 
 Capstone project. It covers anomaly detection, time-series analysis, store and department segmentation, market-basket rules, demand forecasting, external-factor analysis and strategy, all on weekly sales from 45 retail stores (Feb 2010 – Oct 2012).
 
+**Live dashboard:** https://retail-analytics-demand-forecasting.streamlit.app/
+
 ## Results at a glance
 | area | result |
 |---|---|
