@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REP = ROOT / "reports"
 APP = REP / "app_data"
 
-st.set_page_config(page_title="Retail Analytics", page_icon="🛒", layout="wide")
+st.set_page_config(page_title="Retail Analytics", page_icon="📊", layout="wide")
 
 SEGMENT_NAMES = {
     0: "Flagship core",
@@ -60,14 +60,72 @@ def add_holiday_lines(fig, max_date=None):
         for d in dates:
             if max_date is None or pd.Timestamp(d) <= max_date:
                 fig.add_vline(x=pd.Timestamp(d).timestamp() * 1000, line_dash="dot",
-                              line_color="grey", opacity=0.5)
+                              line_color=GOLD, opacity=0.7)
     return fig
 
 
+# ---------------------------------------------------------------- theme (bold corporate)
+NAVY, TEAL, RUST, GOLD, SLATE = "#1F3A5F", "#2F6F62", "#B5651D", "#E8B04B", "#5B6B7F"
+TILE_COLORS = [NAVY, TEAL, RUST, SLATE, "#7A4E9C"]
+PALETTE = [NAVY, TEAL, RUST, GOLD, SLATE, "#7A4E9C", "#9C3D54", "#4F8FBF"]
+
+st.markdown(f"""
+<style>
+.block-container {{padding-top: 1.2rem; max-width: 1400px;}}
+header[data-testid="stHeader"] {{background: transparent;}}
+.topbar {{background: {NAVY}; color: #fff; border-radius: 10px; padding: 18px 24px; margin-bottom: 14px;
+          display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;}}
+.topbar h1 {{color: #fff; font-size: 1.7rem; margin: 0; padding: 0; font-weight: 700;}}
+.topbar p {{color: #C9D6E8; margin: 4px 0 0; font-size: 0.9rem;}}
+.pills span {{background: {GOLD}; color: {NAVY}; border-radius: 999px; padding: 4px 12px; margin-left: 6px;
+             font-size: 0.8rem; font-weight: 600; white-space: nowrap;}}
+.kpis {{display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 6px 0 18px;}}
+.kpi {{border-radius: 10px; padding: 14px 16px; color: #fff;}}
+.kpi .l {{font-size: 0.8rem; opacity: .85; margin: 0;}}
+.kpi .v {{font-size: 1.9rem; font-weight: 700; margin: 2px 0 0; line-height: 1.2;}}
+.kpi .s {{font-size: 0.75rem; opacity: .8; margin: 2px 0 0;}}
+.sec {{color: {NAVY}; font-weight: 700; font-size: 1.25rem; border-left: 5px solid {GOLD};
+       padding-left: 10px; margin: 8px 0 12px;}}
+.stTabs [data-baseweb="tab-list"] {{gap: 4px; border-bottom: 2px solid #E9E2D6;}}
+.stTabs [data-baseweb="tab"] {{background: #F1EBE0; border-radius: 8px 8px 0 0; padding: 8px 16px; color: {NAVY};}}
+.stTabs [aria-selected="true"] {{background: {NAVY} !important; color: #fff !important;}}
+.stTabs [aria-selected="true"] p {{color: #fff !important;}}
+.stTabs [data-baseweb="tab-highlight"] {{background: {GOLD};}}
+[data-testid="stPlotlyChart"] {{background: #fff; border: 1px solid #E9E2D6; border-radius: 10px; padding: 6px;}}
+[data-testid="stDataFrame"] {{border: 1px solid #E9E2D6; border-radius: 10px;}}
+</style>
+""", unsafe_allow_html=True)
+
+import plotly.io as pio
+pio.templates["corporate"] = go.layout.Template(layout=dict(
+    colorway=PALETTE, paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF",
+    font=dict(color="#1F2937", size=13), title=dict(font=dict(color=NAVY, size=16)),
+    xaxis=dict(gridcolor="#EFEAE0", linecolor="#D9D1C3"), yaxis=dict(gridcolor="#EFEAE0", linecolor="#D9D1C3"),
+    legend=dict(bgcolor="rgba(0,0,0,0)"), margin=dict(t=50, l=10, r=10, b=10)))
+pio.templates.default = "plotly_white+corporate"
+px.defaults.color_discrete_sequence = PALETTE
+
+
+def kpi_row(items, where=st):
+    """Solid coloured KPI tiles. items = [(label, value, sub), ...]"""
+    tiles = "".join(
+        f'<div class="kpi" style="background:{TILE_COLORS[i % len(TILE_COLORS)]}">'
+        f'<p class="l">{label}</p><p class="v">{value}</p><p class="s">{sub}</p></div>'
+        for i, (label, value, sub) in enumerate(items))
+    where.markdown(f'<div class="kpis">{tiles}</div>', unsafe_allow_html=True)
+
+
+def section(title):
+    st.markdown(f'<div class="sec">{title}</div>', unsafe_allow_html=True)
+
+
 # ---------------------------------------------------------------- header
-st.title("🛒 Integrated Retail Analytics")
-st.caption("45 stores · 81 departments · weekly sales Feb 2010 – Oct 2012 · "
-           "anomaly detection, seasonality, segmentation, market basket, forecasting, external factors")
+st.markdown("""
+<div class="topbar">
+  <div><h1>Integrated Retail Analytics</h1>
+  <p>Store optimization and demand forecasting · weekly sales Feb 2010 – Oct 2012</p></div>
+  <div class="pills"><span>45 stores</span><span>81 departments</span><span>421k rows</span></div>
+</div>""", unsafe_allow_html=True)
 
 tabs = st.tabs(["Overview", "Anomalies", "Seasonality", "Store segments", "Market basket",
                 "Forecast", "External factors", "Strategy"])
@@ -76,12 +134,11 @@ tabs = st.tabs(["Overview", "Anomalies", "Seasonality", "Store segments", "Marke
 with tabs[0]:
     det = R["detector_eval"]["Robust rolling-median MAD (ours)"]
     f2 = res[res.fold.str.startswith("Fold 2")].set_index("model")
-    c = st.columns(5)
-    c[0].metric("Anomaly detector F1", f"{det['F1']:.2f}", "vs 0.72 naive z-score", delta_color="off")
-    c[1].metric("Seasonal strength", f"{R['seasonal_strength']:.2f}", "STL, 0–1", delta_color="off")
-    c[2].metric("Store segments", R["K_STORE"], f"silhouette {R['store_quality']['silhouette']:.2f}", delta_color="off")
-    c[3].metric("1-week forecast error", f"{f2.loc['HGB short-term (1-step)', 'WAPE_%']:.1f}%", "WAPE", delta_color="off")
-    c[4].metric("26-week chain error", f"{R['chain_mape_fold2']['HGB long-term (26 wk)']:.1f}%", "MAPE", delta_color="off")
+    kpi_row([("Anomaly detector F1", f"{det['F1']:.2f}", "vs 0.72 naive z-score"),
+             ("Seasonal strength", f"{R['seasonal_strength']:.2f}", "STL, scale 0–1"),
+             ("Store segments", R["K_STORE"], f"silhouette {R['store_quality']['silhouette']:.2f}"),
+             ("1-week forecast error", f"{f2.loc['HGB short-term (1-step)', 'WAPE_%']:.1f}%", "WAPE, unseen weeks"),
+             ("26-week chain error", f"{R['chain_mape_fold2']['HGB long-term (26 wk)']:.1f}%", "MAPE, chain total")])
 
     chain = weekly.groupby("Date").Weekly_Sales.sum().div(1e6).reset_index()
     fig = px.line(chain, x="Date", y="Weekly_Sales", labels={"Weekly_Sales": "$M per week", "Date": ""},
@@ -103,7 +160,7 @@ with tabs[0]:
 
 # ---------------------------------------------------------------- anomalies
 with tabs[1]:
-    st.subheader("Robust anomaly detection per store-department")
+    section("Robust anomaly detection per store-department")
     st.markdown("Each week is compared with the **rolling median of the 7 weeks around it**, scaled by the "
                 "series' MAD. A week is an anomaly when |robust z| > 3.5 and the gap is over $1,000. "
                 "Holiday spikes are kept as real demand; other anomalies are capped.")
@@ -138,11 +195,10 @@ with tabs[1]:
 
 # ---------------------------------------------------------------- seasonality
 with tabs[2]:
-    st.subheader("Trend, seasonality and holiday effects")
-    c = st.columns(3)
-    c[0].metric("Seasonal strength (STL)", f"{R['seasonal_strength']:.2f}")
-    c[1].metric("Corr. with same week last year", f"{R['acf52']:.2f}")
-    c[2].metric("Trend strength", f"{R['trend_strength']:.2f}")
+    section("Trend, seasonality and holiday effects")
+    kpi_row([("Seasonal strength (STL)", f"{R['seasonal_strength']:.2f}", "1 = fully seasonal"),
+             ("Corr. with same week last year", f"{R['acf52']:.2f}", "lag-52 autocorrelation"),
+             ("Trend strength", f"{R['trend_strength']:.2f}", "weak upward trend")])
     tmp = weekly.assign(Year=weekly.Date.dt.year, Week=weekly.Date.dt.isocalendar().week.astype(int))
     woy = tmp.groupby(["Year", "Week"]).Weekly_Sales.sum().div(1e6).reset_index()
     woy["Year"] = woy.Year.astype(str)
@@ -164,13 +220,12 @@ with tabs[2]:
 
 # ---------------------------------------------------------------- segments
 with tabs[3]:
-    st.subheader("Store segmentation (KMeans, k = 5)")
+    section("Store segmentation (KMeans, k = 5)")
     q = R["store_quality"]
-    c = st.columns(4)
-    c[0].metric("Silhouette", f"{q['silhouette']:.2f}")
-    c[1].metric("Separation ratio", f"{q['separation ratio (between / within)']:.2f}")
-    c[2].metric("Agreement with Ward (ARI)", f"{q['ARI KMeans vs Ward']:.2f}")
-    c[3].metric("Bootstrap stability (ARI)", f"{q['bootstrap ARI (mean)']:.2f}")
+    kpi_row([("Silhouette", f"{q['silhouette']:.2f}", "higher = tighter groups"),
+             ("Separation ratio", f"{q['separation ratio (between / within)']:.2f}", "between ÷ within distance"),
+             ("Agreement with Ward", f"{q['ARI KMeans vs Ward']:.2f}", "adjusted Rand index"),
+             ("Bootstrap stability", f"{q['bootstrap ARI (mean)']:.2f}", "mean ARI, 100 resamples")])
     pca = X["store_pca"].reset_index()
     pca["Segment"] = pca.Segment.map(SEGMENT_NAMES)
     a, b = st.columns([3, 2])
@@ -191,7 +246,7 @@ with tabs[3]:
 
 # ---------------------------------------------------------------- basket
 with tabs[4]:
-    st.subheader("Market basket analysis (department level)")
+    section("Market basket analysis (department level)")
     st.markdown("A **basket** = one store in one week. A department is *in* the basket when its share of "
                 "the store's sales is ≥ 15% above its usual share. Rules mined with **FP-Growth**; "
                 f"**{R['n_rules']} strong rules** (confidence ≥ 0.5, lift ≥ 1.5).")
@@ -205,7 +260,7 @@ with tabs[4]:
 
 # ---------------------------------------------------------------- forecast
 with tabs[5]:
-    st.subheader("Demand forecasting (test window May – Oct 2012, unseen by the models)")
+    section("Demand forecasting (test window May – Oct 2012, unseen by the models)")
     tab = res.pivot_table(index="model", columns="fold", values="WMAE").round(0)
     tab["WAPE % (fold 2)"] = res[res.fold.str.startswith("Fold 2")].set_index("model")["WAPE_%"].round(1)
     st.dataframe(tab.sort_values(tab.columns[1]).style.format("{:,.1f}", na_rep="–"), use_container_width=True)
@@ -230,7 +285,7 @@ with tabs[5]:
             title += f" · Dept {dept_sel}"
         d = d.groupby("Date")[["Weekly_Sales", *models]].sum()
     fig = go.Figure()
-    fig.add_scatter(x=d.index, y=d.Weekly_Sales, name="actual", line=dict(color="black", width=3))
+    fig.add_scatter(x=d.index, y=d.Weekly_Sales, name="actual", line=dict(color="#111827", width=3))
     for m in picked:
         fig.add_scatter(x=d.index, y=d[m], name=m)
     fig.update_layout(title=title, yaxis_title="$ per week")
@@ -242,7 +297,7 @@ with tabs[5]:
 
 # ---------------------------------------------------------------- external
 with tabs[6]:
-    st.subheader("How CPI, unemployment, fuel price and temperature move sales")
+    section("How CPI, unemployment, fuel price and temperature move sales")
     ols = pd.DataFrame(R["panel_ols"]).T
     ols.columns = ["coef", "p-value", "% change per +1 unit"]
     ols.index = ols.index.map({"Temp10": "Temperature (per 10°F)", "Temp10_sq": "Temperature² (per 10°F)",
@@ -253,7 +308,7 @@ with tabs[6]:
     a.markdown("**Panel regression** - log store sales, store + week-of-year fixed effects, clustered SE")
     a.dataframe(ols.style.format({"coef": "{:.4f}", "p-value": "{:.3f}", "% change per +1 unit": "{:+.2f}"}),
                 use_container_width=True)
-    b.metric("Forecast worse without external factors", f"+{R['ext_ablation_wmae_delta']:.0f} $ WMAE", "≈ +3%", delta_color="off")
+    kpi_row([("Forecast without external factors", f"+${R['ext_ablation_wmae_delta']:.0f}", "WMAE worse, ≈ +3%")], where=b)
     b.markdown("- **Temperature:** sales peak near **74°F**\n- **Unemployment:** +1 pp ≈ **−2.8%** sales\n"
                "- **Fuel price, CPI, markdown spend:** no significant effect on total store sales")
     sw["TempBand"] = pd.cut(sw.Temperature, [-10, 30, 45, 60, 75, 90, 110],
@@ -273,7 +328,7 @@ with tabs[6]:
 
 # ---------------------------------------------------------------- strategy
 with tabs[7]:
-    st.subheader("Personalized strategies by segment")
+    section("Personalized strategies by segment")
     md = X["markdown_response"].copy()
     md.index = md.index.map(SEGMENT_NAMES)
     a, b = st.columns(2)
