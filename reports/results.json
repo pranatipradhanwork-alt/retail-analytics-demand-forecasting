@@ -1,0 +1,500 @@
+{
+  "n_rows": 421570,
+  "n_negative": 1285,
+  "top10_dept_share": 0.46029474713872287,
+  "anomaly_rate": 0.05029769670517352,
+  "n_anomalies": 21204,
+  "detector_eval": {
+    "Robust rolling-median MAD (ours)": {
+      "precision": 0.898,
+      "recall": 0.995,
+      "F1": 0.944
+    },
+    "Naive mean/std z-score": {
+      "precision": 0.723,
+      "recall": 0.725,
+      "F1": 0.724
+    }
+  },
+  "anomaly_rate_by_holiday": {
+    "Christmas (flagged wk)": 12.87,
+    "Labor Day": 3.61,
+    "Normal week": 3.46,
+    "Pre-Christmas wk": 38.09,
+    "Super Bowl": 8.81,
+    "Thanksgiving": 27.22
+  },
+  "spike_share_holiday": 0.42648959924785523,
+  "iso_flagged": 129,
+  "iso_holiday_share": 0.7984496124031008,
+  "n_capped": 13159,
+  "n_holiday_kept": 8045,
+  "seasonal_strength": 0.9918097466665559,
+  "trend_strength": 0.5366889704538325,
+  "adf_p_level": 2.6759791589860036e-07,
+  "adf_p_seasdiff": 8.092496623964451e-11,
+  "acf52": 0.9261572399261371,
+  "holiday_lift_pct": {
+    "Christmas (flagged wk)": -6.4,
+    "Labor Day": 1.6,
+    "Pre-Christmas wk": 51.5,
+    "Super Bowl": 5.2,
+    "Thanksgiving": 43.4
+  },
+  "thanksgiving_top_depts": {
+    "72": 437.0,
+    "18": 388.0,
+    "55": 289.0,
+    "5": 289.0,
+    "7": 248.0
+  },
+  "yoy_by_type": {
+    "A": 2.13,
+    "B": 2.89,
+    "C": 4.88
+  },
+  "store_k_table": {
+    "2": {
+      "silhouette": 0.395,
+      "davies_bouldin": 1.049,
+      "calinski_harabasz": 20.784
+    },
+    "3": {
+      "silhouette": 0.234,
+      "davies_bouldin": 1.5,
+      "calinski_harabasz": 17.0
+    },
+    "4": {
+      "silhouette": 0.228,
+      "davies_bouldin": 1.384,
+      "calinski_harabasz": 14.99
+    },
+    "5": {
+      "silhouette": 0.236,
+      "davies_bouldin": 1.237,
+      "calinski_harabasz": 13.736
+    },
+    "6": {
+      "silhouette": 0.232,
+      "davies_bouldin": 1.123,
+      "calinski_harabasz": 13.499
+    },
+    "7": {
+      "silhouette": 0.253,
+      "davies_bouldin": 1.019,
+      "calinski_harabasz": 13.612
+    },
+    "8": {
+      "silhouette": 0.247,
+      "davies_bouldin": 1.008,
+      "calinski_harabasz": 13.43
+    }
+  },
+  "K_STORE": 5,
+  "store_quality": {
+    "silhouette": 0.236,
+    "davies_bouldin": 1.237,
+    "calinski_harabasz": 13.736,
+    "ARI KMeans vs Ward": 0.617,
+    "bootstrap ARI (mean)": 0.663,
+    "bootstrap ARI (5th pct)": 0.392,
+    "avg within-cluster distance": 1.951,
+    "avg between-centroid distance": 3.826,
+    "separation ratio (between / within)": 1.961
+  },
+  "K_DEPT": 4,
+  "dept_silhouette": 0.39932606394645714,
+  "dept_summary": {
+    "0.0": {
+      "depts": 19,
+      "share_of_sales_%": 19.77,
+      "peak_week": 51,
+      "peak_to_trough": 4.91
+    },
+    "1.0": {
+      "depts": 2,
+      "share_of_sales_%": 0.61,
+      "peak_week": 51,
+      "peak_to_trough": 43.18
+    },
+    "2.0": {
+      "depts": 53,
+      "share_of_sales_%": 77.92,
+      "peak_week": 51,
+      "peak_to_trough": 1.7
+    },
+    "3.0": {
+      "depts": 2,
+      "share_of_sales_%": 1.69,
+      "peak_week": 21,
+      "peak_to_trough": 16.41
+    }
+  },
+  "n_rules": 149,
+  "top_rules": [
+    {
+      "rule": "D31 + D33  \u2192  D24",
+      "support": 0.126,
+      "confidence": 0.899,
+      "lift": 3.656
+    },
+    {
+      "rule": "D24  \u2192  D31 + D33",
+      "support": 0.126,
+      "confidence": 0.514,
+      "lift": 3.656
+    },
+    {
+      "rule": "D24 + D31  \u2192  D33",
+      "support": 0.126,
+      "confidence": 0.833,
+      "lift": 3.583
+    },
+    {
+      "rule": "D33  \u2192  D24 + D31",
+      "support": 0.126,
+      "confidence": 0.543,
+      "lift": 3.583
+    },
+    {
+      "rule": "D33 + D41  \u2192  D24",
+      "support": 0.103,
+      "confidence": 0.855,
+      "lift": 3.474
+    },
+    {
+      "rule": "D24 + D41  \u2192  D33",
+      "support": 0.103,
+      "confidence": 0.798,
+      "lift": 3.433
+    },
+    {
+      "rule": "D27 + D5  \u2192  D72",
+      "support": 0.104,
+      "confidence": 0.726,
+      "lift": 3.318
+    },
+    {
+      "rule": "D5 + D59  \u2192  D55",
+      "support": 0.112,
+      "confidence": 0.881,
+      "lift": 3.314
+    },
+    {
+      "rule": "D27 + D55  \u2192  D72",
+      "support": 0.107,
+      "confidence": 0.706,
+      "lift": 3.224
+    },
+    {
+      "rule": "D24  \u2192  D33",
+      "support": 0.184,
+      "confidence": 0.746,
+      "lift": 3.209
+    }
+  ],
+  "forecast": [
+    {
+      "fold": "Fold 1 (Nov11-Apr12)",
+      "model": "Store-dept mean",
+      "WMAE": 3864.32,
+      "MAE": 3336.08,
+      "RMSE": 9628.99,
+      "WAPE_%": 20.2
+    },
+    {
+      "fold": "Fold 1 (Nov11-Apr12)",
+      "model": "Seasonal naive (last year)",
+      "WMAE": 2102.75,
+      "MAE": 2019.26,
+      "RMSE": 4565.74,
+      "WAPE_%": 12.23
+    },
+    {
+      "fold": "Fold 1 (Nov11-Apr12)",
+      "model": "Last-week naive (1-step)",
+      "WMAE": 4057.21,
+      "MAE": 2860.05,
+      "RMSE": 10247.87,
+      "WAPE_%": 17.32
+    },
+    {
+      "fold": "Fold 1 (Nov11-Apr12)",
+      "model": "HGB long-term (26 wk)",
+      "WMAE": 2130.73,
+      "MAE": 1997.88,
+      "RMSE": 4994.6,
+      "WAPE_%": 12.1
+    },
+    {
+      "fold": "Fold 1 (Nov11-Apr12)",
+      "model": "HGB short-term (1-step)",
+      "WMAE": 1932.91,
+      "MAE": 1761.02,
+      "RMSE": 4786.31,
+      "WAPE_%": 10.66
+    },
+    {
+      "fold": "Fold 1 (Nov11-Apr12)",
+      "model": "Blend: HGB long + seasonal naive",
+      "WMAE": 1999.96,
+      "MAE": 1904.42,
+      "RMSE": 4359.54,
+      "WAPE_%": 11.53
+    },
+    {
+      "fold": "Fold 2 (May12-Oct12)",
+      "model": "Store-dept mean",
+      "WMAE": 2589.52,
+      "MAE": 2546.41,
+      "RMSE": 5246.04,
+      "WAPE_%": 16.07
+    },
+    {
+      "fold": "Fold 2 (May12-Oct12)",
+      "model": "Seasonal naive (last year)",
+      "WMAE": 1714.97,
+      "MAE": 1703.82,
+      "RMSE": 3517.39,
+      "WAPE_%": 10.75
+    },
+    {
+      "fold": "Fold 2 (May12-Oct12)",
+      "model": "Last-week naive (1-step)",
+      "WMAE": 1574.58,
+      "MAE": 1511.73,
+      "RMSE": 3303.11,
+      "WAPE_%": 9.54
+    },
+    {
+      "fold": "Fold 2 (May12-Oct12)",
+      "model": "HGB long-term (26 wk)",
+      "WMAE": 1553.02,
+      "MAE": 1530.75,
+      "RMSE": 3257.68,
+      "WAPE_%": 9.66
+    },
+    {
+      "fold": "Fold 2 (May12-Oct12)",
+      "model": "HGB short-term (1-step)",
+      "WMAE": 1306.34,
+      "MAE": 1288.14,
+      "RMSE": 2812.62,
+      "WAPE_%": 8.13
+    },
+    {
+      "fold": "Fold 2 (May12-Oct12)",
+      "model": "Blend: HGB long + seasonal naive",
+      "WMAE": 1528.99,
+      "MAE": 1512.78,
+      "RMSE": 3209.37,
+      "WAPE_%": 9.55
+    },
+    {
+      "fold": "Fold 2 (May12-Oct12)",
+      "model": "HGB long-term, trained on RAW sales",
+      "WMAE": 1536.8,
+      "MAE": 1518.59,
+      "RMSE": 3177.88,
+      "WAPE_%": 9.58
+    },
+    {
+      "fold": "Fold 2 (May12-Oct12)",
+      "model": "HGB long-term, NO external factors",
+      "WMAE": 1600.93,
+      "MAE": 1578.8,
+      "RMSE": 3340.08,
+      "WAPE_%": 9.96
+    }
+  ],
+  "chain_mape_fold2": {
+    "Holt-Winters (chain total)": 2.58,
+    "Seasonal naive (last year)": 2.47,
+    "HGB long-term (26 wk)": 1.97,
+    "Blend: HGB long + seasonal naive": 2.17,
+    "HGB short-term (1-step)": 2.14
+  },
+  "external_corr": {
+    "Temperature": {
+      "pooled corr": -0.064,
+      "within-store corr": -0.104
+    },
+    "Fuel_Price": {
+      "pooled corr": 0.009,
+      "within-store corr": -0.042
+    },
+    "CPI": {
+      "pooled corr": -0.073,
+      "within-store corr": 0.019
+    },
+    "Unemployment": {
+      "pooled corr": -0.106,
+      "within-store corr": -0.05
+    },
+    "TotalMarkDown": {
+      "pooled corr": 0.232,
+      "within-store corr": 0.119
+    }
+  },
+  "panel_ols": {
+    "Temp10": {
+      "coef": 0.0476,
+      "p_value": 0.0,
+      "\u2248 % change in sales per +1 unit": 4.8773
+    },
+    "Temp10_sq": {
+      "coef": -0.0032,
+      "p_value": 0.0,
+      "\u2248 % change in sales per +1 unit": -0.3174
+    },
+    "Fuel_Price": {
+      "coef": 0.0108,
+      "p_value": 0.4992,
+      "\u2248 % change in sales per +1 unit": 1.0863
+    },
+    "CPI": {
+      "coef": 0.0007,
+      "p_value": 0.8874,
+      "\u2248 % change in sales per +1 unit": 0.0739
+    },
+    "Unemployment": {
+      "coef": -0.0287,
+      "p_value": 0.0193,
+      "\u2248 % change in sales per +1 unit": -2.8318
+    },
+    "logMD": {
+      "coef": 0.0024,
+      "p_value": 0.2892,
+      "\u2248 % change in sales per +1 unit": 0.2407
+    },
+    "t": {
+      "coef": -0.0265,
+      "p_value": 0.1057,
+      "\u2248 % change in sales per +1 unit": -2.6192
+    }
+  },
+  "panel_r2": 0.9796509465272051,
+  "corr_unemp_salespersqft": 0.042585320299085926,
+  "perm_importance_top": {
+    "sd_median": 8493.6,
+    "sd_mean": 5188.6,
+    "Lag52_clean": 2646.1,
+    "dw_mean": 1253.2,
+    "Dept": 200.3,
+    "Store": 198.6,
+    "sd_std": 149.1,
+    "sw_ratio": 60.9,
+    "CPI": 17.6,
+    "WeekOfYear": 13.3,
+    "Temperature": 11.2,
+    "Unemployment": 10.5
+  },
+  "ext_ablation_wmae_delta": 47.90378505666831,
+  "raw_vs_clean_wmae_delta": -16.221402767725294,
+  "markdown_response": {
+    "0": {
+      "Q1 light": 0.69,
+      "Q2": 2.48,
+      "Q3": 3.51,
+      "Q4 deep": 3.26,
+      "deep \u2212 light (pp)": 2.57
+    },
+    "1": {
+      "Q1 light": -0.33,
+      "Q2": 2.65,
+      "Q3": 3.52,
+      "Q4 deep": 2.28,
+      "deep \u2212 light (pp)": 2.61
+    },
+    "2": {
+      "Q1 light": 2.9,
+      "Q2": 5.67,
+      "Q3": 6.71,
+      "Q4 deep": 5.19,
+      "deep \u2212 light (pp)": 2.28
+    },
+    "3": {
+      "Q1 light": -0.08,
+      "Q2": 1.41,
+      "Q3": 1.69,
+      "Q4 deep": 3.96,
+      "deep \u2212 light (pp)": 4.04
+    },
+    "4": {
+      "Q1 light": 2.32,
+      "Q2": 3.81,
+      "Q3": 3.38,
+      "Q4 deep": 3.09,
+      "deep \u2212 light (pp)": 0.77
+    }
+  },
+  "markdown_type_corr": {
+    "0": {
+      "MarkDown1": 0.041,
+      "MarkDown2": 0.252,
+      "MarkDown3": 0.007,
+      "MarkDown4": 0.003,
+      "MarkDown5": 0.072
+    },
+    "1": {
+      "MarkDown1": 0.055,
+      "MarkDown2": 0.36,
+      "MarkDown3": -0.043,
+      "MarkDown4": 0.022,
+      "MarkDown5": 0.105
+    },
+    "2": {
+      "MarkDown1": 0.057,
+      "MarkDown2": 0.188,
+      "MarkDown3": -0.06,
+      "MarkDown4": -0.041,
+      "MarkDown5": 0.155
+    },
+    "3": {
+      "MarkDown1": 0.119,
+      "MarkDown2": 0.267,
+      "MarkDown3": -0.03,
+      "MarkDown4": 0.031,
+      "MarkDown5": 0.043
+    },
+    "4": {
+      "MarkDown1": 0.125,
+      "MarkDown2": 0.001,
+      "MarkDown3": 0.17,
+      "MarkDown4": -0.014,
+      "MarkDown5": 0.019
+    }
+  },
+  "safety_stock_weeks": {
+    "0": {
+      "0": 0.26,
+      "1": 0.7,
+      "2": 0.17,
+      "3": 0.52
+    },
+    "1": {
+      "0": 0.27,
+      "1": 1.15,
+      "2": 0.16,
+      "3": 0.41
+    },
+    "2": {
+      "0": 0.27,
+      "1": 0.84,
+      "2": 0.16,
+      "3": 0.36
+    },
+    "3": {
+      "0": 0.27,
+      "1": 0.77,
+      "2": 0.19,
+      "3": 0.6
+    },
+    "4": {
+      "0": 0.24,
+      "1": 0.55,
+      "2": 0.12,
+      "3": 0.36
+    }
+  }
+}

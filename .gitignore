@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+reports/run_log.txt
+reports/nbconvert_log.txt
