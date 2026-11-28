@@ -14,6 +14,16 @@ Capstone project. It covers anomaly detection, time-series analysis, store and d
 
 The full write-up is in [REPORT.md](REPORT.md), and the talking points for the presentation video are in [VIDEO_NOTES.md](VIDEO_NOTES.md).
 
+## Interactive dashboard (Streamlit)
+`app/streamlit_app.py` has 8 tabs: overview, anomalies (pick any store and department), seasonality, store segments, market basket rules, forecast explorer (chain, store or store-department), external factors and strategy. It reads the files the notebook saves in `reports/`, so it starts in seconds.
+
+Run it locally:
+```bash
+streamlit run app/streamlit_app.py
+```
+
+To deploy on Streamlit Community Cloud: push this repo to GitHub, go to share.streamlit.io, click **Create app**, pick the repo and branch `main`, and set the main file to `app/streamlit_app.py`. The app installs its packages from `app/requirements.txt`.
+
 ## Project structure
 ```
 data/                     sales.csv, features.csv, stores.csv
@@ -22,9 +32,11 @@ notebooks/
   retail_analytics.py     same notebook as plain Python (percent format)
   build_notebook.py       rebuilds the .ipynb from the .py
 src/retail_utils.py       loader, features, anomaly detector, metrics
+app/streamlit_app.py      interactive dashboard (+ app/requirements.txt)
 reports/
   figures/                all charts (PNG)
   results.json            key numbers
+  app_data/               compact data files for the dashboard
   store_segments.csv, dept_clusters.csv, association_rules_top50.csv, forecast_results.csv
 REPORT.md                 full report
 VIDEO_NOTES.md            presentation script + interview answers

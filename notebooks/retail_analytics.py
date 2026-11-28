@@ -1038,4 +1038,23 @@ dept_cluster.to_csv(out / "dept_cluster_map.csv")
 rules[["rule", "support", "confidence", "lift"]].head(50).to_csv(out / "association_rules_top50.csv", index=False)
 res.to_csv(out / "forecast_results.csv", index=False)
 (out / "results.json").write_text(json.dumps(RESULTS, indent=2, default=str))
+
+# Compact files for the Streamlit dashboard (app/streamlit_app.py).
+app_dir = out / "app_data"
+app_dir.mkdir(exist_ok=True)
+df[["Store", "Dept", "Date", "Weekly_Sales", "Weekly_Sales_clean", "expected", "robust_z",
+    "AnomalyDir", "HolidayName", "Segment", "DeptCluster", "Type"]].round(2).to_csv(
+    app_dir / "weekly.csv.gz", index=False)
+fc = f2["te"][["Store", "Dept", "Date", "Weekly_Sales", "IsHoliday"]].copy()
+for name in ["HGB short-term (1-step)", "HGB long-term (26 wk)", "Blend: HGB long + seasonal naive",
+             "Seasonal naive (last year)"]:
+    fc[name] = np.round(f2["preds"][name], 2)
+fc.to_csv(app_dir / "forecast_fold2.csv.gz", index=False)
+sw2.drop(columns=["HolidayName"]).round(4).to_csv(app_dir / "store_week.csv.gz", index=False)
+md_tab.round(2).to_csv(app_dir / "markdown_response.csv")
+inv_tab.to_csv(app_dir / "safety_stock_weeks.csv")
+imp.round(2).rename("importance").to_csv(app_dir / "permutation_importance.csv")
+k_table.to_csv(app_dir / "store_k_table.csv")
+pd.DataFrame(P, columns=["PC1", "PC2"], index=prof.index).join(prof[["Segment", "Type"]]).to_csv(app_dir / "store_pca.csv")
+pd.DataFrame(dkm.cluster_centers_, columns=range(1, 53)).to_csv(app_dir / "dept_cluster_profiles.csv")
 print("Saved to", out)

@@ -4,3 +4,5 @@ __pycache__/
 .DS_Store
 reports/run_log.txt
 reports/nbconvert_log.txt
+reports/streamlit_log.txt
+.claude/
