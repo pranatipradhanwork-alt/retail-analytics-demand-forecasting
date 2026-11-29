@@ -19,6 +19,38 @@
 #
 # Helper functions (loader, calendar features, anomaly detector, metrics) are in `src/retail_utils.py`.
 
+# %% [markdown]
+# | | |
+# |---|---|
+# | **Project type** | Unsupervised + regression + time series (with EDA) |
+# | **Contribution** | Individual |
+# | **Team member** | Pranati Pradhan |
+# | **GitHub** | https://github.com/pranatipradhanwork-alt/retail-analytics-demand-forecasting |
+# | **Live dashboard** | https://retail-analytics-demand-forecasting.streamlit.app/ |
+#
+# ## Business context
+#
+# A retail chain makes thousands of small decisions every week: how much stock each department in each store should order, which stores get promotions, and how much extra to prepare for the holidays. If a store orders too much, cash is tied up in stock that later has to be marked down. If it orders too little, shelves go empty and customers buy elsewhere. Both mistakes cost the most in the few holiday weeks that carry a big share of the year's sales.
+#
+# Two things make these decisions hard. First, sales are strongly **seasonal**, so a simple average is misleading. Second, **stores are not alike**: one rule for every store wastes money. Unemployment, temperature, fuel prices and inflation shift demand too, and without customer receipts the business can't directly see which products are bought together.
+#
+# ## Problem statement
+#
+# Using weekly sales for 45 stores × 81 departments (421,570 rows), plus store type and size and weekly temperature, fuel price, CPI, unemployment, markdowns and holiday flags:
+# 1. detect unusual sales weeks and decide which are errors and which are real demand,
+# 2. analyse trends, seasonality and holiday effects,
+# 3. segment stores and departments, and evaluate segment quality,
+# 4. infer departments that sell together without transaction data,
+# 5. forecast weekly sales per store-department, short and long term,
+# 6. measure the impact of external factors,
+# 7. turn the findings into inventory, marketing and store strategies.
+#
+# **Success criteria:** forecasts are scored on unseen weeks with WMAE (holiday weeks ×5) and WAPE, and must beat naive baselines. Segments must be well separated, stable and actionable. Nothing from the test period may leak into training.
+#
+# ## Project summary
+#
+# The robust anomaly detector reaches **F1 0.94** on planted anomalies (normal z-score 0.72), and shows that most anomalies are holiday demand. Sales are highly seasonal (STL strength **0.99**): the pre-Christmas week is **+51%** and Thanksgiving **+43%**. KMeans finds **5 store segments** (silhouette 0.24, separation ratio 2.0, bootstrap ARI 0.66) and 4 department seasonal groups. FP-Growth finds **149 department rules** (lift up to 3.7). The 1-week gradient boosting forecast has **8.1% WAPE**, and the 26-week chain forecast is within **2.0% MAPE**. Temperature (peak ≈ 74°F) and unemployment (−2.8% per point) significantly affect sales. Markdowns pay off in promotion-driven stores (+4.0 pp) but hardly at all in steady stores (+0.8 pp).
+
 # %%
 import sys
 import json
@@ -1002,7 +1034,7 @@ RESULTS["safety_stock_weeks"] = {str(k): v for k, v in inv_tab.to_dict(orient="i
 # * **MarkDown2** is the type most linked with growth in segments 0-3 (r = 0.19-0.36); in segment 4 only MarkDown3 (0.17) and MarkDown1 (0.13) show a link. (Caveat: MarkDown2 is heavily used in holiday weeks, so part of this is timing.)
 # * Safety stock for 95% service with a 1-week lead time: **≈0.16 weeks of demand for steady core departments, ≈0.25 for holiday peakers, 0.35-0.6 for spring seasonal and 0.55-1.15 for extreme seasonal** - highest in segments 1 and 3.
 #
-# ## 11. Strategy and Real-World Application
+# ## 10. Strategy and Real-World Application
 #
 # **Inventory**
 # 1. Run the **1-week HGB forecast** for weekly replenishment and the **blended 26-week forecast** for buying and staffing plans.
@@ -1028,7 +1060,7 @@ RESULTS["safety_stock_weeks"] = {str(k): v for k, v in inv_tab.to_dict(orient="i
 # * **Execution**: forecasts only help if they reach ordering systems and store teams - start with a pilot in one segment and measure the stock-out and markdown savings.
 
 # %% [markdown]
-# ## 10. Save results
+# ## 11. Save results
 
 # %%
 out = ROOT / "reports"
@@ -1058,3 +1090,17 @@ k_table.to_csv(app_dir / "store_k_table.csv")
 pd.DataFrame(P, columns=["PC1", "PC2"], index=prof.index).join(prof[["Segment", "Type"]]).to_csv(app_dir / "store_pca.csv")
 pd.DataFrame(dkm.cluster_centers_, columns=range(1, 53)).to_csv(app_dir / "dept_cluster_profiles.csv")
 print("Saved to", out)
+
+# %% [markdown]
+# ## 12. Conclusion
+#
+# The chain's sales are driven mainly by **store size and the yearly calendar**, especially Thanksgiving and the week *before* Christmas. Temperature and unemployment are smaller but real effects, while fuel price and CPI showed no significant effect once store and season were controlled.
+#
+# * **Anomaly detection:** a robust rolling-median detector (F1 0.94) showed that most unusual weeks are holiday demand, so those were kept and only ordinary-week outliers were capped.
+# * **Time series:** seasonality is extremely strong (0.99), so last-year lags and holiday features are the most valuable inputs.
+# * **Segmentation:** five behaviour-based store segments cut across the official A/B/C types and are stable under resampling. Four department groups separate steady departments from holiday and seasonal ones.
+# * **Market basket:** two clear department groups move together (24-31-33 all year; 5-27-55-72-59 at the holidays), which gives bundling and layout ideas.
+# * **Forecasting:** the 1-week model (8.1% WAPE) is best for replenishment, and the blend with last year's sales is the most reliable 26-week forecast (chain total within 2.0%).
+# * **Strategy:** order with the forecasts, set safety stock by segment × department group, move markdown budget to promotion-driven stores and holiday weeks, bundle associated departments, and build holiday stock by early November.
+#
+# **Limitations and next steps:** department-level baskets instead of receipts, anonymised markdowns from Nov 2011 only, and two validation folds. Next steps are item-level transaction data, hierarchical and quantile forecasts, planned markdowns as forecast inputs, and monthly retraining with monitoring.
