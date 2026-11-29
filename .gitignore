@@ -6,3 +6,5 @@ reports/run_log.txt
 reports/nbconvert_log.txt
 reports/streamlit_log.txt
 .claude/
+VIDEO_SCRIPT.md
+VIDEO_NOTES.md
